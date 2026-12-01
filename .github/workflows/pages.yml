@@ -30,7 +30,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp get-total-receipt/get-total-receipt.html _site/index.html
+          cp get-total-receipt.html _site/index.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
