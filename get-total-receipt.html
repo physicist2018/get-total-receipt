@@ -64,10 +64,24 @@
   }
 
   @media print {
-    body { background: #fff; padding: 0; }
+    @page { size: A4 portrait; margin: 10mm; }
+
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { margin: 0; background: #fff; padding: 0; }
+    body { font-size: 13px; line-height: 1.35; }
+    .wrap { max-width: none; }
+    h1 { font-size: 20px; margin-bottom: 10px; }
+    h2 { font-size: 15px; margin-bottom: 8px; }
+    .note { display: none; }
     .actions { display: none; }
-    .section { border: none; padding: 8px 0; page-break-inside: avoid; }
-    input { border: none !important; box-shadow: none !important; }
+    .section { border: none; padding: 4px 0; margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid; }
+    th, td { padding: 5px 8px; }
+    th { font-size: 12px; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    input { border: none !important; box-shadow: none !important; padding: 2px 0; font-size: 13px; }
+    .fixed input { width: 110px; }
+    .calc { background: #f2f3f5; }
+    .grand td { font-size: 15px; }
     .print-only { display: table-row; }
   }
 </style>
@@ -183,7 +197,7 @@
   </div>
 
   <div class="actions">
-    <span class="version">v1.0.0</span>
+    <span class="version">v1.0.1</span>
     <button class="btn-primary" type="button" onclick="window.print()">Печать / PDF</button>
   </div>
 </div>
