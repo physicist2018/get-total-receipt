@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расчёт коммунальных платежей</title>
+<style>
+  body { font-family: "PT Sans", "Segoe UI", Arial, sans-serif; margin: 0; padding: 24px; background: #f5f6f8; color: #2b2b2b; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  .note { color: #666; margin: 0 0 24px; line-height: 1.5; }
+  .section { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  h2 { font-size: 19px; margin: 0 0 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #eceef0; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; font-size: 13px; color: #555; }
+  input { width: 110px; padding: 6px 8px; border: 1px solid #cdd1d6; border-radius: 8px; font-size: 15px; font-family: inherit; text-align: right; font-variant-numeric: tabular-nums; box-sizing: border-box; background: #fff; color: inherit; }
+  input:focus { outline: none; border-color: #ffdb4d; box-shadow: 0 0 0 2px rgba(255, 204, 0, .35); }
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .calc { background: #f7f8fa; font-variant-numeric: tabular-nums; }
+  .fixed td { white-space: normal; }
+  .fixed input { width: 130px; }
+  .totals td { font-weight: 600; padding-top: 12px; }
+  .summary td { font-weight: 600; }
+  .grand td { font-size: 18px; font-weight: 700; border-bottom: none; }
+  .hint { font-size: 13px; color: #999; margin-top: 6px; }
+  .actions { display: flex; gap: 12px; justify-content: flex-end; }
+  button { padding: 10px 22px; font-size: 15px; border: none; border-radius: 10px; cursor: pointer; font-family: inherit; }
+  .btn-secondary { background: #e6e8eb; color: #333; }
+  .btn-secondary:hover { background: #dcdfe4; }
+  .btn-primary { background: #ffdb4d; color: #333; font-weight: 600; }
+  .btn-primary:hover { background: #ffd21e; }
+  .dash { color: #b0b0b0; }
+  .print-only { display: none; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .actions { display: none; }
+    .section { border: none; padding: 8px 0; page-break-inside: avoid; }
+    input { border: none !important; box-shadow: none !important; }
+    .print-only { display: table-row; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Расчёт коммунальных платежей</h1>
+  <p class="note">С 1 ноября 2026 года действуют тарифы: электричество — <b>5,17 ₽/кВт·ч</b>,
+  холодная вода — <b>53,44 ₽/м³</b>, водоотведение — <b>41,68 ₽/м³</b>
+  (итоговый тариф на воду с учётом водоотведения — <b>95,12 ₽/м³</b>).</p>
+
+  <div class="section">
+    <h2>Электроэнергия</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>№ прибора</th><th>Предыдущие показания</th><th>Текущие показания</th>
+          <th>Тариф, ₽/кВт·ч</th><th>Потреблено, кВт·ч</th><th>Начислено, ₽</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1029</td>
+          <td><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="1029" data-decimals="1" placeholder="—"></td>
+          <td><input type="number" step="0.1" min="0" class="cur" data-tariff="5.17" data-meter="1029" data-decimals="1" placeholder="—"></td>
+          <td>5,17</td>
+          <td class="calc consumed">—</td>
+          <td class="calc charged">—</td>
+        </tr>
+        <tr>
+          <td>8833</td>
+          <td><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="8833" data-decimals="1" placeholder="—"></td>
+          <td><input type="number" step="0.1" min="0" class="cur" data-tariff="5.17" data-meter="8833" data-decimals="1" placeholder="—"></td>
+          <td>5,17</td>
+          <td class="calc consumed">—</td>
+          <td class="calc charged">—</td>
+        </tr>
+        <tr class="totals">
+          <td colspan="4">Итого за электроэнергию:</td>
+          <td class="calc" id="consTotalE">—</td>
+          <td class="calc" id="chargeTotalE">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Вода (с водоотведением)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>№ прибора</th><th>Предыдущие показания</th><th>Текущие показания</th>
+          <th>Тариф, ₽/м³</th><th>Потреблено, м³</th><th>Начислено, ₽</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1126</td>
+          <td><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="1126" data-decimals="3" placeholder="—"></td>
+          <td><input type="number" step="0.001" min="0" class="cur" data-tariff="95.12" data-meter="1126" data-decimals="3" placeholder="—"></td>
+          <td>95,12</td>
+          <td class="calc consumed">—</td>
+          <td class="calc charged">—</td>
+        </tr>
+        <tr>
+          <td>1133</td>
+          <td><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="1133" data-decimals="3" placeholder="—"></td>
+          <td><input type="number" step="0.001" min="0" class="cur" data-tariff="95.12" data-meter="1133" data-decimals="3" placeholder="—"></td>
+          <td>95,12</td>
+          <td class="calc consumed">—</td>
+          <td class="calc charged">—</td>
+        </tr>
+        <tr class="totals">
+          <td colspan="4">Итого за воду:</td>
+          <td class="calc" id="consTotalW">—</td>
+          <td class="calc" id="chargeTotalW">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Фиксированные платежи</h2>
+    <table>
+      <tbody class="fixed">
+        <tr><td>Интернет</td><td>1 000,00 ₽</td></tr>
+        <tr><td>Вывоз мусора</td><td>404,27 ₽</td></tr>
+        <tr>
+          <td>Платежи ТСН по квитанции <span class="hint">впишите сумму из квитанции</span></td>
+          <td><input type="text" inputmode="decimal" autocomplete="off" class="money" id="tsn" placeholder="—"> ₽</td>
+        </tr>
+        <tr>
+          <td>Платёж по договору найма <span class="hint">впишите сумму по договору</span></td>
+          <td><input type="text" inputmode="decimal" autocomplete="off" class="money" id="hire" placeholder="—"> ₽</td>
+        </tr>
+        <tr class="totals">
+          <td>Электроэнергия:</td><td class="calc" id="lineE">—</td>
+        </tr>
+        <tr class="summary">
+          <td>Вода:</td><td class="calc" id="lineW">—</td>
+        </tr>
+        <tr class="summary">
+          <td>Фиксированные платежи:</td><td class="calc" id="lineF">—</td>
+        </tr>
+        <tr class="grand">
+          <td>Итого к оплате:</td><td class="calc" id="grand">—</td>
+        </tr>
+        <tr class="print-only">
+          <td>Дата заполнения:</td><td id="fillDate"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary" type="button" onclick="window.print()">Печать / PDF</button>
+  </div>
+</div>
+
+<script>
+  const FIXED = { internet: 1000.00, trash: 404.27 };
+
+  function fmt(n, d) {
+    return n.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  function parseMoney(value) {
+    const raw = value.replace(/\s|\u00a0/g, "").replace(",", ".").trim();
+    if (raw === "") return 0;
+    const n = parseFloat(raw);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function roundTo(n, d) {
+    const k = Math.pow(10, d);
+    return Math.round(n * k) / k;
+  }
+
+  function recalc() {
+    let sumE = 0, sumW = 0, consE = 0, consW = 0;
+    let sumEValid = true, sumWValid = true;
+
+    document.querySelectorAll(".cur").forEach(inp => {
+      const row = inp.closest("tr");
+      const prevRaw = row.querySelector(".prev").value.trim();
+      const prev = prevRaw === "" ? null : parseMoney(prevRaw);
+      const tariff = parseFloat(inp.dataset.tariff);
+      const isWater = tariff === 95.12;
+      const raw = inp.value.trim();
+      const cur = raw === "" ? null : parseFloat(raw.replace(",", "."));
+      const consumedCell = row.querySelector(".consumed");
+      const chargedCell = row.querySelector(".charged");
+
+      if (prev === null || cur === null || isNaN(cur) || cur < prev) {
+        consumedCell.textContent = "—";
+        chargedCell.textContent = "—";
+        consumedCell.classList.add("dash");
+        chargedCell.classList.add("dash");
+        if (isWater) sumWValid = false; else sumEValid = false;
+        return;
+      }
+      const consumed = cur - prev;
+      const charged = consumed * tariff;
+      consumedCell.textContent = fmt(consumed, 3);
+      chargedCell.textContent = fmt(charged, 2);
+      consumedCell.classList.remove("dash");
+      chargedCell.classList.remove("dash");
+      if (isWater) { consW += consumed; sumW += charged; } else { consE += consumed; sumE += charged; }
+    });
+
+    document.getElementById("consTotalE").textContent = sumEValid ? fmt(consE, 3) : "—";
+    document.getElementById("chargeTotalE").textContent = sumEValid ? fmt(sumE, 2) : "—";
+    document.getElementById("consTotalW").textContent = sumWValid ? fmt(consW, 3) : "—";
+    document.getElementById("chargeTotalW").textContent = sumWValid ? fmt(sumW, 2) : "—";
+
+    document.getElementById("lineE").textContent = sumEValid ? fmt(sumE, 2) + " ₽" : "—";
+    document.getElementById("lineW").textContent = sumWValid ? fmt(sumW, 2) + " ₽" : "—";
+
+    const tsn = parseMoney(document.getElementById("tsn").value);
+    const hire = parseMoney(document.getElementById("hire").value);
+    const fixed = FIXED.internet + FIXED.trash + tsn + hire;
+    document.getElementById("lineF").textContent = fmt(fixed, 2) + " ₽";
+
+    const grand = fixed + sumE + sumW;
+    const grandEl = document.getElementById("grand");
+    if (sumEValid && sumWValid) {
+      grandEl.textContent = fmt(grand, 2) + " ₽";
+      grandEl.classList.remove("dash");
+    } else {
+      grandEl.textContent = "—";
+      grandEl.classList.add("dash");
+    }
+  }
+
+  document.querySelectorAll("input").forEach(inp => {
+    inp.addEventListener("input", recalc);
+    inp.addEventListener("focus", e => e.target.select());
+  });
+
+  document.querySelectorAll(".money").forEach(inp => {
+    inp.addEventListener("blur", () => {
+      if (inp.value.trim() === "") return;
+      inp.value = fmt(parseMoney(inp.value), 2);
+      recalc();
+    });
+  });
+
+  document.querySelectorAll(".prev, .cur").forEach(inp => {
+    inp.addEventListener("blur", () => {
+      const raw = inp.value.trim();
+      if (raw === "") return;
+      const d = parseInt(inp.dataset.decimals, 10);
+      const digits = isNaN(d) ? 3 : d;
+      const n = roundTo(parseMoney(raw), digits);
+      inp.value = inp.classList.contains("prev")
+        ? n.toLocaleString("ru-RU", { maximumFractionDigits: digits })
+        : String(n);
+      recalc();
+    });
+  });
+
+  function updateFillDate() {
+    document.getElementById("fillDate").textContent = new Date().toLocaleDateString("ru-RU");
+  }
+  window.addEventListener("beforeprint", updateFillDate);
+  updateFillDate();
+
+  recalc();
+</script>
+</body>
+</html>
