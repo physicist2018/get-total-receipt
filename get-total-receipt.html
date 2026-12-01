@@ -22,12 +22,14 @@
   input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .calc { background: #f7f8fa; font-variant-numeric: tabular-nums; }
   .fixed td { white-space: normal; }
+  .fixed td:last-child { white-space: nowrap; }
   .fixed input { width: 130px; }
   .totals td { font-weight: 600; padding-top: 12px; }
   .summary td { font-weight: 600; }
   .grand td { font-size: 18px; font-weight: 700; border-bottom: none; }
   .hint { font-size: 13px; color: #999; margin-top: 6px; }
-  .actions { display: flex; gap: 12px; justify-content: flex-end; }
+  .actions { display: flex; gap: 12px; justify-content: flex-end; align-items: center; }
+  .version { margin-right: auto; color: #9aa0a6; font-size: 13px; font-variant-numeric: tabular-nums; }
   button { padding: 10px 22px; font-size: 15px; border: none; border-radius: 10px; cursor: pointer; font-family: inherit; }
   .btn-secondary { background: #e6e8eb; color: #333; }
   .btn-secondary:hover { background: #dcdfe4; }
@@ -35,6 +37,31 @@
   .btn-primary:hover { background: #ffd21e; }
   .dash { color: #b0b0b0; }
   .print-only { display: none; }
+
+  @media screen and (max-width: 720px) {
+    body { padding: 12px; }
+    h1 { font-size: 20px; }
+    .note { font-size: 14px; margin-bottom: 16px; }
+    .section { padding: 14px; }
+    h2 { font-size: 17px; margin-bottom: 10px; }
+    .actions { justify-content: stretch; flex-wrap: wrap; }
+    .actions button { width: 100%; }
+
+    .meters thead { display: none; }
+    .meters, .meters tbody, .meters tr, .meters td { display: block; width: auto; }
+    .meters tr { border: 1px solid #eceef0; border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+    .meters td { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 12px; border-bottom: none; white-space: normal; text-align: right; }
+    .meters td + td { border-top: 1px dashed #eceef0; }
+    .meters td::before { content: attr(data-label); font-size: 12.5px; color: #777; font-weight: 400; text-align: left; }
+    .meters td:first-child { font-weight: 600; justify-content: flex-start; }
+    .meters td:first-child::before { content: none; }
+    .meters td input { width: 150px; }
+    .meters .calc { background: none; }
+    .meters .totals td { padding-top: 7px; }
+
+    .fixed input { width: 118px; }
+    .hint { display: block; margin-top: 2px; }
+  }
 
   @media print {
     body { background: #fff; padding: 0; }
@@ -54,7 +81,7 @@
 
   <div class="section">
     <h2>Электроэнергия</h2>
-    <table>
+    <table class="meters">
       <thead>
         <tr>
           <th>№ прибора</th><th>Предыдущие показания</th><th>Текущие показания</th>
@@ -64,24 +91,24 @@
       <tbody>
         <tr>
           <td>1029</td>
-          <td><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="1029" data-decimals="1" placeholder="—"></td>
-          <td><input type="number" step="0.1" min="0" class="cur" data-tariff="5.17" data-meter="1029" data-decimals="1" placeholder="—"></td>
-          <td>5,17</td>
-          <td class="calc consumed">—</td>
-          <td class="calc charged">—</td>
+          <td data-label="Предыдущие показания"><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="1029" data-decimals="1" placeholder="—"></td>
+          <td data-label="Текущие показания"><input type="number" step="0.1" min="0" class="cur" data-tariff="5.17" data-meter="1029" data-decimals="1" placeholder="—"></td>
+          <td data-label="Тариф, ₽/кВт·ч">5,17</td>
+          <td class="calc consumed" data-label="Потреблено, кВт·ч">—</td>
+          <td class="calc charged" data-label="Начислено, ₽">—</td>
         </tr>
         <tr>
           <td>8833</td>
-          <td><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="8833" data-decimals="1" placeholder="—"></td>
-          <td><input type="number" step="0.1" min="0" class="cur" data-tariff="5.17" data-meter="8833" data-decimals="1" placeholder="—"></td>
-          <td>5,17</td>
-          <td class="calc consumed">—</td>
-          <td class="calc charged">—</td>
+          <td data-label="Предыдущие показания"><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="8833" data-decimals="1" placeholder="—"></td>
+          <td data-label="Текущие показания"><input type="number" step="0.1" min="0" class="cur" data-tariff="5.17" data-meter="8833" data-decimals="1" placeholder="—"></td>
+          <td data-label="Тариф, ₽/кВт·ч">5,17</td>
+          <td class="calc consumed" data-label="Потреблено, кВт·ч">—</td>
+          <td class="calc charged" data-label="Начислено, ₽">—</td>
         </tr>
         <tr class="totals">
           <td colspan="4">Итого за электроэнергию:</td>
-          <td class="calc" id="consTotalE">—</td>
-          <td class="calc" id="chargeTotalE">—</td>
+          <td class="calc" id="consTotalE" data-label="Потреблено, кВт·ч">—</td>
+          <td class="calc" id="chargeTotalE" data-label="Начислено, ₽">—</td>
         </tr>
       </tbody>
     </table>
@@ -89,7 +116,7 @@
 
   <div class="section">
     <h2>Вода (с водоотведением)</h2>
-    <table>
+    <table class="meters">
       <thead>
         <tr>
           <th>№ прибора</th><th>Предыдущие показания</th><th>Текущие показания</th>
@@ -99,24 +126,24 @@
       <tbody>
         <tr>
           <td>1126</td>
-          <td><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="1126" data-decimals="3" placeholder="—"></td>
-          <td><input type="number" step="0.001" min="0" class="cur" data-tariff="95.12" data-meter="1126" data-decimals="3" placeholder="—"></td>
-          <td>95,12</td>
-          <td class="calc consumed">—</td>
-          <td class="calc charged">—</td>
+          <td data-label="Предыдущие показания"><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="1126" data-decimals="3" placeholder="—"></td>
+          <td data-label="Текущие показания"><input type="number" step="0.001" min="0" class="cur" data-tariff="95.12" data-meter="1126" data-decimals="3" placeholder="—"></td>
+          <td data-label="Тариф, ₽/м³">95,12</td>
+          <td class="calc consumed" data-label="Потреблено, м³">—</td>
+          <td class="calc charged" data-label="Начислено, ₽">—</td>
         </tr>
         <tr>
           <td>1133</td>
-          <td><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="1133" data-decimals="3" placeholder="—"></td>
-          <td><input type="number" step="0.001" min="0" class="cur" data-tariff="95.12" data-meter="1133" data-decimals="3" placeholder="—"></td>
-          <td>95,12</td>
-          <td class="calc consumed">—</td>
-          <td class="calc charged">—</td>
+          <td data-label="Предыдущие показания"><input type="text" inputmode="decimal" autocomplete="off" class="prev" data-meter="1133" data-decimals="3" placeholder="—"></td>
+          <td data-label="Текущие показания"><input type="number" step="0.001" min="0" class="cur" data-tariff="95.12" data-meter="1133" data-decimals="3" placeholder="—"></td>
+          <td data-label="Тариф, ₽/м³">95,12</td>
+          <td class="calc consumed" data-label="Потреблено, м³">—</td>
+          <td class="calc charged" data-label="Начислено, ₽">—</td>
         </tr>
         <tr class="totals">
           <td colspan="4">Итого за воду:</td>
-          <td class="calc" id="consTotalW">—</td>
-          <td class="calc" id="chargeTotalW">—</td>
+          <td class="calc" id="consTotalW" data-label="Потреблено, м³">—</td>
+          <td class="calc" id="chargeTotalW" data-label="Начислено, ₽">—</td>
         </tr>
       </tbody>
     </table>
@@ -156,6 +183,7 @@
   </div>
 
   <div class="actions">
+    <span class="version">v1.0.0</span>
     <button class="btn-primary" type="button" onclick="window.print()">Печать / PDF</button>
   </div>
 </div>
@@ -202,14 +230,14 @@
       }
       const consumed = cur - prev;
       const charged = consumed * tariff;
-      consumedCell.textContent = fmt(consumed, 3);
+      consumedCell.textContent = fmt(consumed, isWater ? 3 : 1);
       chargedCell.textContent = fmt(charged, 2);
       consumedCell.classList.remove("dash");
       chargedCell.classList.remove("dash");
       if (isWater) { consW += consumed; sumW += charged; } else { consE += consumed; sumE += charged; }
     });
 
-    document.getElementById("consTotalE").textContent = fmt(consE, 3);
+    document.getElementById("consTotalE").textContent = fmt(consE, 1);
     document.getElementById("chargeTotalE").textContent = fmt(sumE, 2);
     document.getElementById("consTotalW").textContent = fmt(consW, 3);
     document.getElementById("chargeTotalW").textContent = fmt(sumW, 2);
