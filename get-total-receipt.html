@@ -181,7 +181,6 @@
 
   function recalc() {
     let sumE = 0, sumW = 0, consE = 0, consW = 0;
-    let sumEValid = true, sumWValid = true;
 
     document.querySelectorAll(".cur").forEach(inp => {
       const row = inp.closest("tr");
@@ -190,16 +189,15 @@
       const tariff = parseFloat(inp.dataset.tariff);
       const isWater = tariff === 95.12;
       const raw = inp.value.trim();
-      const cur = raw === "" ? null : parseFloat(raw.replace(",", "."));
+      const cur = raw === "" ? null : parseMoney(raw);
       const consumedCell = row.querySelector(".consumed");
       const chargedCell = row.querySelector(".charged");
 
-      if (prev === null || cur === null || isNaN(cur) || cur < prev) {
+      if (prev === null || cur === null || cur < prev) {
         consumedCell.textContent = "—";
         chargedCell.textContent = "—";
         consumedCell.classList.add("dash");
         chargedCell.classList.add("dash");
-        if (isWater) sumWValid = false; else sumEValid = false;
         return;
       }
       const consumed = cur - prev;
@@ -211,13 +209,13 @@
       if (isWater) { consW += consumed; sumW += charged; } else { consE += consumed; sumE += charged; }
     });
 
-    document.getElementById("consTotalE").textContent = sumEValid ? fmt(consE, 3) : "—";
-    document.getElementById("chargeTotalE").textContent = sumEValid ? fmt(sumE, 2) : "—";
-    document.getElementById("consTotalW").textContent = sumWValid ? fmt(consW, 3) : "—";
-    document.getElementById("chargeTotalW").textContent = sumWValid ? fmt(sumW, 2) : "—";
+    document.getElementById("consTotalE").textContent = fmt(consE, 3);
+    document.getElementById("chargeTotalE").textContent = fmt(sumE, 2);
+    document.getElementById("consTotalW").textContent = fmt(consW, 3);
+    document.getElementById("chargeTotalW").textContent = fmt(sumW, 2);
 
-    document.getElementById("lineE").textContent = sumEValid ? fmt(sumE, 2) + " ₽" : "—";
-    document.getElementById("lineW").textContent = sumWValid ? fmt(sumW, 2) + " ₽" : "—";
+    document.getElementById("lineE").textContent = fmt(sumE, 2) + " ₽";
+    document.getElementById("lineW").textContent = fmt(sumW, 2) + " ₽";
 
     const tsn = parseMoney(document.getElementById("tsn").value);
     const hire = parseMoney(document.getElementById("hire").value);
@@ -226,13 +224,8 @@
 
     const grand = fixed + sumE + sumW;
     const grandEl = document.getElementById("grand");
-    if (sumEValid && sumWValid) {
-      grandEl.textContent = fmt(grand, 2) + " ₽";
-      grandEl.classList.remove("dash");
-    } else {
-      grandEl.textContent = "—";
-      grandEl.classList.add("dash");
-    }
+    grandEl.textContent = fmt(grand, 2) + " ₽";
+    grandEl.classList.remove("dash");
   }
 
   document.querySelectorAll("input").forEach(inp => {
